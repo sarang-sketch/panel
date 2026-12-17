@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#aecdaa" />
+  <meta name="description" content="Dollar Panel connects a Firebase Realtime Database to view devices and send messages live." />
+  <title>Dollar Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#deviceList">Skip to device list</a>
+
+  <!-- Loading animation shown while Firebase data downloads -->
+  <div class="loader-screen" id="loaderScreen" hidden role="status" aria-live="polite" aria-label="Dollar Panel is loading">
+    <div class="loader-card">
+      <div class="loader-brand">
+        <span class="loader-logo" aria-hidden="true">$</span>
+        <span>Dollar Panel</span>
+      </div>
+
+      <div class="loader-visual" aria-hidden="true">
+        <span class="loader-orbit orbit-one"></span>
+        <span class="loader-orbit orbit-two"></span>
+        <span class="loader-beam"></span>
+        <span class="cash-note cash-note-back">$</span>
+        <span class="cash-note cash-note-mid">$</span>
+        <span class="cash-note cash-note-front">$</span>
+        <span class="loader-coin">$</span>
+      </div>
+
+      <p class="loader-label" id="loaderLabel">Scanning Firebase…</p>
+      <div class="loader-count-row">
+        <span class="loader-count" id="loaderCount">0</span>
+        <span class="loader-count-label">devices found</span>
+      </div>
+      <div class="loader-track" aria-hidden="true"><span class="loader-bar" id="loaderBar"></span></div>
+      <p class="loader-caption" id="loaderCaption">Reading your database securely.</p>
+    </div>
+  </div>
+
+  <!-- Firebase connection page -->
+  <section class="setup-screen" id="setupScreen" aria-labelledby="setupTitle">
+    <div class="setup-card">
+      <div class="setup-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6.5" y="2.5" width="11" height="19" rx="3"></rect>
+            <path d="M10.5 5.5h3"></path>
+            <circle cx="12" cy="18" r="0.9" fill="currentColor" stroke="none"></circle>
+            <path d="M9.5 10.5l1.7 1.7 3.3-3.4"></path>
+          </svg>
+        </span>
+        <p class="setup-brand-name">Dollar Panel</p>
+      </div>
+
+      <div class="setup-illustration" aria-hidden="true">
+        <span class="setup-ring ring-one"></span>
+        <span class="setup-ring ring-two"></span>
+        <span class="setup-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="5.5" rx="7.5" ry="3"></ellipse>
+            <path d="M4.5 5.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"></path>
+            <path d="M4.5 11.5v6c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-6"></path>
+            <path d="M15.8 2.9l1 1 2-2.1"></path>
+          </svg>
+        </span>
+      </div>
+
+      <h1 id="setupTitle">Enter the Firebase</h1>
+      <p class="setup-lead">Paste your Firebase Realtime Database URL. Then connect to see your devices, status, and messages change live.</p>
+
+      <form class="connect-form" id="connectForm" novalidate>
+        <label class="setup-label" for="fbUrl">Firebase Database URL</label>
+        <div class="setup-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 13a5 5 0 0 0 7.07.07l2-2a5 5 0 0 0-7.07-7.07l-1.2 1.2"></path>
+            <path d="M14 11a5 5 0 0 0-7.07-.07l-2 2a5 5 0 0 0 7.07 7.07l1.2-1.2"></path>
+          </svg>
+          <input id="fbUrl" name="firebaseUrl" type="url" inputmode="url" autocomplete="url" spellcheck="false" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+        </div>
+        <p class="setup-hint">Use the URL from Firebase Console → Realtime Database. It ends with <strong>firebaseio.com</strong> or <strong>firebasedatabase.app</strong>.</p>
+
+        <div class="setup-error" id="connectError" role="alert" hidden></div>
+
+        <button class="connect-btn" id="connectBtn" type="submit">
+          <span class="connect-label">Connect</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"></path>
+            <path d="M13 6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </form>
+
+      <div class="setup-demo-row">
+        <span>Want to try it first?</span>
+        <button class="setup-demo-btn" id="useDemoBtn" type="button">Use demo Firebase</button>
+      </div>
+
+      <p class="setup-privacy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="10.5" width="14" height="10" rx="2.5"></rect>
+          <path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"></path>
+        </svg>
+        <span>The URL is saved only in this browser. Your database rules control access.</span>
+      </p>
+
+      <button class="setup-logout" id="logoutBtn" type="button" hidden>Log out and add a new Firebase</button>
+
+      <button class="setup-cancel" id="setupCancel" type="button" hidden>Back to panel</button>
+    </div>
+  </section>
+
+  <!-- Main panel (shown after a successful connection) -->
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6.5" y="2.5" width="11" height="19" rx="3"></rect>
+            <path d="M10.5 5.5h3"></path>
+            <circle cx="12" cy="18" r="0.9" fill="currentColor" stroke="none"></circle>
+            <path d="M9.5 10.5l1.7 1.7 3.3-3.4"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Dollar Panel</h1>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="live-pill" id="livePill" role="status" aria-live="polite"><span class="live-dot" aria-hidden="true"></span><span id="liveLabel">Live</span></span>
+        <button class="icon-btn exit-btn" id="dbBtn" type="button" aria-label="Exit Firebase" title="Exit Firebase">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13.5 4.5h4A1.5 1.5 0 0 1 19 6v12a1.5 1.5 0 0 1-1.5 1.5h-4"></path>
+            <path d="M4 12h10"></path>
+            <path d="M10.5 8.5L14 12l-3.5 3.5"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh device list" title="Refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 0 0-14.8-3.7L4 9"></path>
+            <path d="M4 4v5h5"></path>
+            <path d="M4 13a8 8 0 0 0 14.8 3.7L20 15"></path>
+            <path d="M20 20v-5h-5"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Device summary">
+      <div class="stat-card stat-total">
+        <span class="stat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="14" height="10" rx="2"></rect>
+            <rect x="15" y="9" width="6" height="11" rx="2"></rect>
+            <path d="M6.5 7.5h4"></path>
+          </svg>
+        </span>
+        <div class="stat-copy">
+          <span class="stat-label">Total devices</span>
+          <strong class="stat-value" id="statTotal">0</strong>
+        </div>
+      </div>
+
+      <div class="stat-card stat-online">
+        <span class="stat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.5a10 10 0 0 1 14 0"></path>
+            <path d="M8.5 16a5 5 0 0 1 7 0"></path>
+            <circle cx="12" cy="19.2" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+        <div class="stat-copy">
+          <span class="stat-label">Online now</span>
+          <strong class="stat-value" id="statOnline">0</strong>
+        </div>
+      </div>
+
+      <div class="stat-card stat-offline">
+        <span class="stat-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3l18 18"></path>
+            <path d="M8.5 16a5 5 0 0 1 6.8-.4"></path>
+            <path d="M5 12.5a10 10 0 0 1 4-2.4"></path>
+            <path d="M14.5 10.3A10 10 0 0 1 19 12.5"></path>
+            <circle cx="12" cy="19.2" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+        <div class="stat-copy">
+          <span class="stat-label">Offline</span>
+          <strong class="stat-value" id="statOffline">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="list-panel" aria-labelledby="listTitle">
+        <div class="list-head">
+          <div>
+            <p class="eyebrow">Clients</p>
+            <h2 id="listTitle">All devices</h2>
+          </div>
+          <span class="result-count" id="resultCount" aria-live="polite">0 devices</span>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-box" for="searchInput">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="M16 16l4.5 4.5"></path>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search by model, phone or device ID" autocomplete="off" spellcheck="false" />
+            <button class="search-clear" id="clearSearch" type="button" aria-label="Clear search" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18"></path>
+              </svg>
+            </button>
+          </label>
+
+          <div class="filter-group" role="group" aria-label="Filter devices by status">
+            <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All <span class="filter-count" id="countAll">0</span></button>
+            <button class="filter-btn" type="button" data-filter="online" aria-pressed="false"><span class="filter-dot online" aria-hidden="true"></span>Online <span class="filter-count" id="countOnline">0</span></button>
+            <button class="filter-btn" type="button" data-filter="offline" aria-pressed="false"><span class="filter-dot offline" aria-hidden="true"></span>Offline <span class="filter-count" id="countOffline">0</span></button>
+          </div>
+        </div>
+
+        <div class="device-list" id="deviceList" aria-label="Devices"></div>
+
+        <div class="empty-list" id="emptyList" hidden>
+          <span class="empty-art" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="M16 16l4.5 4.5"></path>
+              <path d="M8.5 11h5"></path>
+            </svg>
+          </span>
+          <h3 id="emptyTitle">No devices found</h3>
+          <p id="emptyText">Try another search or choose a different filter.</p>
+          <button class="soft-btn" id="resetFilters" type="button">Show all devices</button>
+        </div>
+      </section>
+
+      <section class="detail-panel" id="detailPanel" aria-label="Device details">
+        <div class="detail-empty" id="detailEmpty">
+          <span class="detail-empty-art" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6.5" y="2.5" width="11" height="19" rx="3"></rect>
+              <path d="M10.5 5.5h3"></path>
+              <circle cx="12" cy="18" r="0.9" fill="currentColor" stroke="none"></circle>
+              <path d="M9.5 11.5h5M9.5 14.5h3.5"></path>
+            </svg>
+          </span>
+          <h2>Select a device</h2>
+          <p>Pick a device from the list to see its details, read messages, and send an SMS.</p>
+        </div>
+        <div class="detail-content" id="detailContent" hidden></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">This panel needs JavaScript to connect to Firebase and show devices.</p>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>
