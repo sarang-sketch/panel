@@ -1,0 +1,4 @@
+Bot token YOUR_TELEGRAM_BOT_TOKEN_HERE
+
+# Put your real token in the Freebuff site secret TELEGRAM_BOT_TOKEN.
+# Do not commit real tokens to version control.
