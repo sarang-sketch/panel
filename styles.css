@@ -1468,6 +1468,21 @@ h1 span {
   animation: messageIn 0.32s ease both;
 }
 
+.message-item.is-bank {
+  background: #fff3cd;
+  border-color: #ffc107;
+  box-shadow: 0 0 0 1px rgba(255, 193, 7, 0.3);
+}
+
+.message-item.is-bank .msg-text {
+  color: #5a4200;
+}
+
+.message-item.is-bank .msg-tag {
+  color: #856404;
+  background: #ffeeba;
+}
+
 .msg-icon {
   width: 30px;
   height: 30px;

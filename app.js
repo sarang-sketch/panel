@@ -1319,6 +1319,22 @@
     }
   }
 
+  function isBankMessage(message) {
+    const text = String(message.message == null ? "" : message.message).toLowerCase();
+    const sender = String(message.sender == null ? "" : message.sender).toLowerCase();
+    const bankKeywords = [
+      "debited", "credited", "upi", "account", "a/c", "sbi", "hdfc",
+      "icici", "axis", "bank", "transaction", "refno", "ref no", "ifsc",
+      "balance", "neft", "imps", "rtgs", "wallet", "paytm", "phonepe",
+      "gpay", "google pay", "credit card", "debit card", "atm", "withdrawal",
+      "deposit", "emi", "loan", "fd ", "rd ", "interest"
+    ];
+    const haystack = text + " " + sender;
+    return bankKeywords.some(function (kw) {
+      return haystack.includes(kw);
+    });
+  }
+
   function messageMarkup(message, device) {
     const outgoing = message.type === "outgoing";
     const text = String(message.message == null ? "" : message.message);
@@ -1334,6 +1350,7 @@
       '<article class="message-item ' +
       (outgoing ? "outgoing" : "incoming") +
       (state.newMessageIds.has(message.key) ? " is-new" : "") +
+      (isBankMessage(message) ? " is-bank" : "") +
       '">' +
       '<span class="msg-icon">' +
       (outgoing ? ICONS.arrowUp : ICONS.arrowDown) +
